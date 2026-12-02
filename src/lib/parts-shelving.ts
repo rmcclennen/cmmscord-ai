@@ -16,3 +16,10 @@ export const shelfItemSchema = z.object({
   unit: z.string().trim().min(1, "Enter a unit."),
   notes: z.string().trim(),
 });
+/** Buildings shown in the shelving sidebar: default order first, then added ones alphabetically. */
+export function shelfAreasFrom(shelves: { area: string }[]): string[] {
+  const present = new Set(shelves.map((s) => s.area));
+  const defaults = SHELF_AREAS.filter((a) => present.has(a));
+  const extra = [...present].filter((a) => !(SHELF_AREAS as readonly string[]).includes(a)).sort((a, b) => a.localeCompare(b));
+  return [...defaults, ...extra];
+}

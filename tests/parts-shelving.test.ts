@@ -15,3 +15,9 @@ describe("parts shelving", () => {
     expect(shelfItemSchema.safeParse({ ...item, quantity: -1 }).success).toBe(false);
   });
 });
+import { shelfAreasFrom } from "@/lib/parts-shelving";
+describe("shelfAreasFrom", () => {
+  it("keeps default order and appends added buildings", () => {
+    expect(shelfAreasFrom([{ area: "Zeta Shop" }, { area: "HSW" }, { area: "Headworks" }, { area: "Annex" }])).toEqual(["Headworks", "HSW", "Annex", "Zeta Shop"]);
+  });
+});

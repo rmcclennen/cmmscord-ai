@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyCompanies } from "@/hooks/use-companies";
 import { useMyRoles } from "@/hooks/use-my-roles";
-import { SHELF_AREAS, shelfItemSchema } from "@/lib/parts-shelving";
+import { INITIAL_SHELVES_PER_AREA, SHELF_AREAS, shelfAreasFrom, shelfItemSchema } from "@/lib/parts-shelving";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,12 +38,13 @@ function PartsShelvesPage() {
   const canWrite = roles.some((role) => role !== "viewer");
   const [chosenCompany, setChosenCompany] = useState("");
   const companyId = chosenCompany || companies[0]?.id || "";
-  const [area, setArea] = useState<string>(SHELF_AREAS[0]);
+  const [chosenArea, setArea] = useState<string>(SHELF_AREAS[0]);
   const [selectedId, setSelectedId] = useState("");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(12);
   const [shelfForm, setShelfForm] = useState<ShelfForm | null>(null);
   const [itemForm, setItemForm] = useState<ItemForm | null>(null);
+  const [areaForm, setAreaForm] = useState<{ original?: string; name: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ kind: "shelf" | "item"; id: string; label: string } | null>(null);
   const client = useQueryClient();
 
@@ -56,6 +57,8 @@ function PartsShelvesPage() {
     },
   });
   const shelves = shelvesQuery.data ?? [];
+  const areas = shelfAreasFrom(shelves);
+  const area = areas.includes(chosenArea) || !areas.length ? chosenArea : areas[0]!;
   const areaShelves = shelves.filter((shelf) => shelf.area === area);
   const selected = areaShelves.find((shelf) => shelf.id === selectedId) ?? areaShelves[0];
   const itemsQuery = useQuery({
@@ -86,6 +89,24 @@ function PartsShelvesPage() {
       return result.data;
     },
     onSuccess: async (saved) => { setSelectedId(saved.id); setShelfForm(null); await refresh(); toast.success("Shelf saved"); },
+    onError: (error: Error) => toast.error(error.message),
+  });
+  const saveArea = useMutation({
+    mutationFn: async () => {
+      const name = areaForm?.name.trim() ?? "";
+      if (!areaForm || !name) throw new Error("Enter a building name.");
+      if (name !== areaForm.original && areas.some((a) => a.toLowerCase() === name.toLowerCase())) throw new Error("That building already exists.");
+      if (areaForm.original) {
+        const { error } = await supabase.from("parts_shelves").update({ area: name }).eq("company_id", companyId).eq("area", areaForm.original);
+        if (error) throw error;
+      } else {
+        const rows = Array.from({ length: INITIAL_SHELVES_PER_AREA }, (_, i) => ({ company_id: companyId, area: name, ordinal: i + 1, label: `Shelf ${i + 1}`, location: "" }));
+        const { error } = await supabase.from("parts_shelves").insert(rows);
+        if (error) throw error;
+      }
+      return name;
+    },
+    onSuccess: async (name) => { setAreaForm(null); await refresh(); selectArea(name); toast.success("Building saved"); },
     onError: (error: Error) => toast.error(error.message),
   });
   const saveItem = useMutation({
@@ -122,7 +143,7 @@ function PartsShelvesPage() {
   function editShelf(shelf: Shelf) { setShelfForm({ ...shelf }); }
   function selectArea(value: string) { setArea(value); setSelectedId(""); setSearch(""); setVisibleCount(12); }
   function selectShelf(shelf: Shelf) { setSelectedId(shelf.id); setSearch(""); setVisibleCount(12); }
-  const busy = saveShelf.isPending || saveItem.isPending || remove.isPending;
+  const busy = saveArea.isPending || saveShelf.isPending || saveItem.isPending || remove.isPending;
   const error = shelvesQuery.error ?? itemsQuery.error;
 
   return (
@@ -140,11 +161,12 @@ function PartsShelvesPage() {
         <aside className="min-w-0 lg:sticky lg:top-20">
           <h2 className="mb-3 text-xs font-bold uppercase text-muted-foreground">Buildings & areas</h2>
           <nav aria-label="Parts storage areas" className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
-            {SHELF_AREAS.map((name, index) => <Button key={name} variant={area === name ? "secondary" : "ghost"} aria-current={area === name ? "page" : undefined} onClick={() => selectArea(name)} className="h-11 shrink-0 justify-start gap-3 lg:w-full"><span className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span><span className="truncate">{name}</span></Button>)}
+            {areas.map((name, index) => <Button key={name} variant={area === name ? "secondary" : "ghost"} aria-current={area === name ? "page" : undefined} onClick={() => selectArea(name)} className="h-11 shrink-0 justify-start gap-3 lg:w-full"><span className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span><span className="truncate">{name}</span></Button>)}
           </nav>
+          {canWrite && <Button variant="outline" className="mt-2 w-full" onClick={() => setAreaForm({ name: "" })}><Plus className="size-4" /> Add building</Button>}
         </aside>
         <section className="min-w-0">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 text-2xl font-bold"><Building2 className="size-5 text-primary" /> {area}</h2><p className="mt-1 text-sm text-muted-foreground">{areaShelves.length} shelves · {areaShelves.reduce((total, shelf) => total + (shelf.parts_shelf_items[0]?.count ?? 0), 0)} part lines</p></div>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 text-2xl font-bold"><Building2 className="size-5 text-primary" /> {area}{canWrite && areaShelves.length > 0 && <Button variant="ghost" size="icon" aria-label="Rename building" onClick={() => setAreaForm({ original: area, name: area })}><Pencil className="size-4" /></Button>}</h2><p className="mt-1 text-sm text-muted-foreground">{areaShelves.length} shelves · {areaShelves.reduce((total, shelf) => total + (shelf.parts_shelf_items[0]?.count ?? 0), 0)} part lines</p></div>
             {canWrite && <Button variant="outline" disabled={shelvesQuery.isLoading} onClick={() => { const ordinal = Math.max(0, ...areaShelves.map((shelf) => shelf.ordinal)) + 1; setShelfForm({ label: `Shelf ${ordinal}`, location: "", ordinal }); }}><Plus className="size-4" /> Add shelf</Button>}
           </div>
           {selected && <div className="relative mb-5 max-w-md"><Search className="absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Search shelf items" placeholder={`Search ${selected.label} parts or bins`} className="pl-9" value={search} onChange={(event) => { setSearch(event.target.value); setVisibleCount(12); }} /></div>}
@@ -179,8 +201,9 @@ function PartsShelvesPage() {
           </div>}
         </section>
       </div>}
+      <Dialog open={Boolean(areaForm)} onOpenChange={(open) => { if (!open && !busy) setAreaForm(null); }}><DialogContent><DialogHeader><DialogTitle>{areaForm?.original ? "Rename building" : "Add building"}</DialogTitle><DialogDescription>{areaForm?.original ? "All shelves and items move with the new name." : `Creates ${INITIAL_SHELVES_PER_AREA} numbered shelves.`}</DialogDescription></DialogHeader>{areaForm && <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); saveArea.mutate(); }}><div className="space-y-2"><Label htmlFor="area-name">Building name</Label><Input id="area-name" required autoFocus value={areaForm.name} onChange={(event) => setAreaForm({ ...areaForm, name: event.target.value })} /></div><Button type="submit" disabled={busy}>{saveArea.isPending ? "Saving…" : "Save building"}</Button></form>}</DialogContent></Dialog>
       <Dialog open={Boolean(shelfForm)} onOpenChange={(open) => { if (!open && !busy) setShelfForm(null); }}><DialogContent><DialogHeader><DialogTitle>{shelfForm?.id ? "Edit shelf" : "Add shelf"}</DialogTitle><DialogDescription>{area}</DialogDescription></DialogHeader>{shelfForm && <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); saveShelf.mutate(); }}><div className="space-y-2"><Label htmlFor="shelf-label">Shelf number / name</Label><Input id="shelf-label" required value={shelfForm.label} onChange={(event) => setShelfForm({ ...shelfForm, label: event.target.value })} /></div><div className="space-y-2"><Label htmlFor="shelf-location">Physical location</Label><Input id="shelf-location" placeholder="North wall, rack A" value={shelfForm.location} onChange={(event) => setShelfForm({ ...shelfForm, location: event.target.value })} /></div><Button type="submit" disabled={busy}>{saveShelf.isPending ? "Saving…" : "Save shelf"}</Button></form>}</DialogContent></Dialog>
-      <Dialog open={Boolean(itemForm)} onOpenChange={(open) => { if (!open && !busy) setItemForm(null); }}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{itemForm?.id ? "Edit item" : "Add shelf item"}</DialogTitle><DialogDescription>{area} · {selected?.label}</DialogDescription></DialogHeader>{itemForm && <form className="grid gap-4 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); saveItem.mutate(); }}><div className="space-y-2 sm:col-span-2"><Label htmlFor="item-shelf">Building / shelf</Label><Select value={itemForm.shelf_id} onValueChange={(value) => setItemForm({ ...itemForm, shelf_id: value })}><SelectTrigger id="item-shelf"><SelectValue /></SelectTrigger><SelectContent>{SHELF_AREAS.flatMap((name) => shelves.filter((shelf) => shelf.area === name).map((shelf) => <SelectItem key={shelf.id} value={shelf.id}>{name} — {shelf.label}</SelectItem>))}</SelectContent></Select></div>{([ ["name", "Part name"], ["part_number", "Part number"], ["position", "Position / bin"], ["quantity", "Quantity"], ["unit", "Unit"] ] as const).map(([key, label]) => <div key={key} className={`space-y-2 ${key === "name" ? "sm:col-span-2" : ""}`}><Label htmlFor={`item-${key}`}>{label}</Label><Input id={`item-${key}`} required={key === "name" || key === "unit" || key === "quantity"} type={key === "quantity" ? "number" : "text"} min={key === "quantity" ? 0 : undefined} step={key === "quantity" ? "any" : undefined} value={itemForm[key]} onChange={(event) => setItemForm({ ...itemForm, [key]: event.target.value })} /></div>)}<div className="space-y-2 sm:col-span-2"><Label htmlFor="item-notes">Notes</Label><Textarea id="item-notes" value={itemForm.notes} onChange={(event) => setItemForm({ ...itemForm, notes: event.target.value })} /></div><div className="flex flex-wrap justify-between gap-2 sm:col-span-2">{itemForm.id && <Button type="button" variant="outline" disabled={busy || !canWrite} onClick={() => { if (!itemForm.id) return; setDeleteTarget({ kind: "item", id: itemForm.id, label: itemForm.name }); setItemForm(null); }}><Trash2 className="size-4" /> Remove item</Button>}<Button type="submit" disabled={busy || !canWrite}>{saveItem.isPending ? "Saving…" : "Save item"}</Button></div></form>}</DialogContent></Dialog>
+      <Dialog open={Boolean(itemForm)} onOpenChange={(open) => { if (!open && !busy) setItemForm(null); }}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{itemForm?.id ? "Edit item" : "Add shelf item"}</DialogTitle><DialogDescription>{area} · {selected?.label}</DialogDescription></DialogHeader>{itemForm && <form className="grid gap-4 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); saveItem.mutate(); }}><div className="space-y-2 sm:col-span-2"><Label htmlFor="item-shelf">Building / shelf</Label><Select value={itemForm.shelf_id} onValueChange={(value) => setItemForm({ ...itemForm, shelf_id: value })}><SelectTrigger id="item-shelf"><SelectValue /></SelectTrigger><SelectContent>{areas.flatMap((name) => shelves.filter((shelf) => shelf.area === name).map((shelf) => <SelectItem key={shelf.id} value={shelf.id}>{name} — {shelf.label}</SelectItem>))}</SelectContent></Select></div>{([ ["name", "Part name"], ["part_number", "Part number"], ["position", "Position / bin"], ["quantity", "Quantity"], ["unit", "Unit"] ] as const).map(([key, label]) => <div key={key} className={`space-y-2 ${key === "name" ? "sm:col-span-2" : ""}`}><Label htmlFor={`item-${key}`}>{label}</Label><Input id={`item-${key}`} required={key === "name" || key === "unit" || key === "quantity"} type={key === "quantity" ? "number" : "text"} min={key === "quantity" ? 0 : undefined} step={key === "quantity" ? "any" : undefined} value={itemForm[key]} onChange={(event) => setItemForm({ ...itemForm, [key]: event.target.value })} /></div>)}<div className="space-y-2 sm:col-span-2"><Label htmlFor="item-notes">Notes</Label><Textarea id="item-notes" value={itemForm.notes} onChange={(event) => setItemForm({ ...itemForm, notes: event.target.value })} /></div><div className="flex flex-wrap justify-between gap-2 sm:col-span-2">{itemForm.id && <Button type="button" variant="outline" disabled={busy || !canWrite} onClick={() => { if (!itemForm.id) return; setDeleteTarget({ kind: "item", id: itemForm.id, label: itemForm.name }); setItemForm(null); }}><Trash2 className="size-4" /> Remove item</Button>}<Button type="submit" disabled={busy || !canWrite}>{saveItem.isPending ? "Saving…" : "Save item"}</Button></div></form>}</DialogContent></Dialog>
       <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => { if (!open && !busy) setDeleteTarget(null); }}><DialogContent><DialogHeader><DialogTitle>Remove {deleteTarget?.kind}?</DialogTitle><DialogDescription>{deleteTarget?.label}. This cannot be undone.</DialogDescription></DialogHeader><div className="flex justify-end gap-2"><Button variant="outline" disabled={busy} onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="destructive" disabled={busy} onClick={() => remove.mutate()}>{remove.isPending ? "Removing…" : "Remove"}</Button></div></DialogContent></Dialog>
     </main>
   );
