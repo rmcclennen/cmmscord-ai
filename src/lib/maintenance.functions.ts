@@ -148,9 +148,9 @@ Always include specific manufacturer O&M manuals or technical documentation entr
       .insert({
         asset_id: data.assetId,
         summary: result.summary,
-        intervals: result.intervals as unknown as Json,
-        parts: result.parts as unknown as Json,
-        sources: result.sources as unknown as Json,
+        intervals: result.intervals as unknown as Json[],
+        parts: result.parts as unknown as Json[],
+        sources: result.sources as unknown as Json[],
       })
       .select()
       .single();

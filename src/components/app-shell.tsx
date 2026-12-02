@@ -69,6 +69,7 @@ const PM_NAV = [
 
 const ASSET_NAV = [
   { to: "/assets", label: "Asset Registry", description: "View and manage equipment", icon: Boxes },
+  { to: "/parts-shelves", label: "Parts Shelving", description: "Building shelves and bin locations", icon: Boxes },
   {
     to: "/inventory",
     label: "Parts Inventory",

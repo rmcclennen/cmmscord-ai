@@ -304,9 +304,9 @@ export function useAssetDetail(assetId: string) {
           .insert({
             asset_id: assetId,
             summary: fallbackData.summary,
-            intervals: fallbackData.intervals as unknown as Json,
-            parts: fallbackData.parts as unknown as Json,
-            sources: fallbackData.sources as unknown as Json,
+            intervals: fallbackData.intervals as unknown as Json[],
+            parts: fallbackData.parts as unknown as Json[],
+            sources: fallbackData.sources as unknown as Json[],
           })
           .select()
           .single();

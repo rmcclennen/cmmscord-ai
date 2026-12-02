@@ -20,19 +20,20 @@ export type Database = {
           company_id: string
           created_at: string
           id: string
-          intervals: Json
-          parts: Json
-          sources: Json
+          intervals: NonNullable<Json>
+          parts: NonNullable<Json>
+          sources: NonNullable<Json>
           summary: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_id: string
           company_id?: string
           created_at?: string
           id?: string
-          intervals?: Json
-          parts?: Json
-          sources?: Json
+          intervals?: NonNullable<Json>
+          parts?: NonNullable<Json>
+          sources?: NonNullable<Json>
           summary?: string | null
         }
         Update: {
@@ -40,9 +41,9 @@ export type Database = {
           company_id?: string
           created_at?: string
           id?: string
-          intervals?: Json
-          parts?: Json
-          sources?: Json
+          intervals?: NonNullable<Json>
+          parts?: NonNullable<Json>
+          sources?: NonNullable<Json>
           summary?: string | null
         }
         Relationships: [
@@ -74,6 +75,7 @@ export type Database = {
           updated_at: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_id: string
           caption?: string | null
@@ -147,6 +149,7 @@ export type Database = {
           updated_at: string
           volts: string | null
         }
+        ComputedFields: never
         Insert: {
           building?: string | null
           category?: string | null
@@ -227,7 +230,7 @@ export type Database = {
         Row: {
           action: string
           at: string
-          changes: Json
+          changes: NonNullable<Json>
           company_id: string | null
           id: number
           row_id: string | null
@@ -235,10 +238,11 @@ export type Database = {
           table_name: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           at?: string
-          changes?: Json
+          changes?: NonNullable<Json>
           company_id?: string | null
           id?: never
           row_id?: string | null
@@ -249,7 +253,7 @@ export type Database = {
         Update: {
           action?: string
           at?: string
-          changes?: Json
+          changes?: NonNullable<Json>
           company_id?: string | null
           id?: never
           row_id?: string | null
@@ -266,6 +270,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -286,6 +291,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -322,6 +328,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string
           created_at?: string
@@ -376,6 +383,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           asset_id?: string | null
@@ -430,6 +438,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -461,6 +470,7 @@ export type Database = {
           note: string | null
           part_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_id: string
           company_id?: string
@@ -516,6 +526,7 @@ export type Database = {
           updated_at: string
           vendor: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           company_id?: string
@@ -593,6 +604,7 @@ export type Database = {
           vendor: string | null
           work_order_id: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_id?: string | null
           awarded_cost?: number | null
@@ -699,6 +711,7 @@ export type Database = {
           qty: number
           work_order_id: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_id?: string | null
           company_id?: string
@@ -773,6 +786,7 @@ export type Database = {
           updated_at: string
           where_to_buy: string | null
         }
+        ComputedFields: never
         Insert: {
           bin?: string | null
           company_id?: string
@@ -819,6 +833,94 @@ export type Database = {
           },
         ]
       }
+      parts_shelf_items: {
+        Row: {
+          company_id: string
+          id: string
+          name: string
+          notes: string
+          part_number: string
+          position: string
+          quantity: number
+          shelf_id: string
+          unit: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id?: string
+          id?: string
+          name: string
+          notes?: string
+          part_number?: string
+          position?: string
+          quantity?: number
+          shelf_id: string
+          unit?: string
+        }
+        Update: {
+          company_id?: string
+          id?: string
+          name?: string
+          notes?: string
+          part_number?: string
+          position?: string
+          quantity?: number
+          shelf_id?: string
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parts_shelf_items_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parts_shelf_items_shelf_id_company_id_fkey"
+            columns: ["shelf_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "parts_shelves"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
+      parts_shelves: {
+        Row: {
+          area: string
+          company_id: string
+          id: string
+          label: string
+          location: string
+          ordinal: number
+        }
+        ComputedFields: never
+        Insert: {
+          area: string
+          company_id?: string
+          id?: string
+          label: string
+          location?: string
+          ordinal: number
+        }
+        Update: {
+          area?: string
+          company_id?: string
+          id?: string
+          label?: string
+          location?: string
+          ordinal?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parts_shelves_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pm_completions: {
         Row: {
           asset_id: string | null
@@ -835,6 +937,7 @@ export type Database = {
           pm_schedule_id: string
           work_order_id: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_id?: string | null
           client_id?: string | null
@@ -917,6 +1020,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           asset_id?: string | null
@@ -985,6 +1089,7 @@ export type Database = {
           notify_sms: boolean
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           carrier?: string | null
           created_at?: string
@@ -1018,6 +1123,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1046,6 +1152,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           full_name?: string | null
           id: string
@@ -1064,6 +1171,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -1098,6 +1206,7 @@ export type Database = {
           wo_number: number
           wo_type: string
         }
+        ComputedFields: never
         Insert: {
           asset_id?: string | null
           assigned_to?: string | null
@@ -1221,7 +1330,10 @@ export type Database = {
       }
       is_company_member: { Args: { _company_id: string }; Returns: boolean }
       is_team_member: { Args: { _user_id: string }; Returns: boolean }
-      my_default_company_id: { Args: never; Returns: string }
+      my_default_company_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       shares_company_with: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Interactive parts shelving — requested areas, eight editable shelves per area, numbered locations and editable item quantities
+- [ ] Publish the updated real website after parts shelving is verified
+
 - [x] QR code asset labels — printable QR per asset linking to its page (asset page + assets index)
 - [x] Parts reordering — reorder suggestions panel with suggested qty/est. cost; low-stock warning when issuing stock
 - [x] Cost & uptime reports page — repair costs per asset, downtime, PM completion; add nav entry

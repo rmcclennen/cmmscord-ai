@@ -22,6 +22,7 @@ import { Route as AuthenticatedEquipmentDownRouteImport } from './routes/_authen
 import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
 import { Route as AuthenticatedManualsRouteImport } from './routes/_authenticated/manuals'
 import { Route as AuthenticatedPartRequestsRouteImport } from './routes/_authenticated/part-requests'
+import { Route as AuthenticatedPartsShelvesRouteImport } from './routes/_authenticated/parts-shelves'
 import { Route as AuthenticatedPmDueRouteImport } from './routes/_authenticated/pm-due'
 import { Route as AuthenticatedPmScheduleRouteImport } from './routes/_authenticated/pm-schedule'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
@@ -99,6 +100,12 @@ const AuthenticatedPartRequestsRoute =
     path: '/part-requests',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPartsShelvesRoute =
+  AuthenticatedPartsShelvesRouteImport.update({
+    id: '/parts-shelves',
+    path: '/parts-shelves',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPmDueRoute = AuthenticatedPmDueRouteImport.update({
   id: '/pm-due',
   path: '/pm-due',
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof AuthenticatedInventoryRoute
   '/manuals': typeof AuthenticatedManualsRoute
   '/part-requests': typeof AuthenticatedPartRequestsRoute
+  '/parts-shelves': typeof AuthenticatedPartsShelvesRoute
   '/pm-due': typeof AuthenticatedPmDueRoute
   '/pm-schedule': typeof AuthenticatedPmScheduleRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -190,6 +198,7 @@ export interface FileRoutesByTo {
   '/inventory': typeof AuthenticatedInventoryRoute
   '/manuals': typeof AuthenticatedManualsRoute
   '/part-requests': typeof AuthenticatedPartRequestsRoute
+  '/parts-shelves': typeof AuthenticatedPartsShelvesRoute
   '/pm-due': typeof AuthenticatedPmDueRoute
   '/pm-schedule': typeof AuthenticatedPmScheduleRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -216,6 +225,7 @@ export interface FileRoutesById {
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/manuals': typeof AuthenticatedManualsRoute
   '/_authenticated/part-requests': typeof AuthenticatedPartRequestsRoute
+  '/_authenticated/parts-shelves': typeof AuthenticatedPartsShelvesRoute
   '/_authenticated/pm-due': typeof AuthenticatedPmDueRoute
   '/_authenticated/pm-schedule': typeof AuthenticatedPmScheduleRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/manuals'
     | '/part-requests'
+    | '/parts-shelves'
     | '/pm-due'
     | '/pm-schedule'
     | '/reports'
@@ -266,6 +277,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/manuals'
     | '/part-requests'
+    | '/parts-shelves'
     | '/pm-due'
     | '/pm-schedule'
     | '/reports'
@@ -291,6 +303,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inventory'
     | '/_authenticated/manuals'
     | '/_authenticated/part-requests'
+    | '/_authenticated/parts-shelves'
     | '/_authenticated/pm-due'
     | '/_authenticated/pm-schedule'
     | '/_authenticated/reports'
@@ -404,6 +417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPartRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/parts-shelves': {
+      id: '/_authenticated/parts-shelves'
+      path: '/parts-shelves'
+      fullPath: '/parts-shelves'
+      preLoaderRoute: typeof AuthenticatedPartsShelvesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pm-due': {
       id: '/_authenticated/pm-due'
       path: '/pm-due'
@@ -486,6 +506,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedManualsRoute: typeof AuthenticatedManualsRoute
   AuthenticatedPartRequestsRoute: typeof AuthenticatedPartRequestsRoute
+  AuthenticatedPartsShelvesRoute: typeof AuthenticatedPartsShelvesRoute
   AuthenticatedPmDueRoute: typeof AuthenticatedPmDueRoute
   AuthenticatedPmScheduleRoute: typeof AuthenticatedPmScheduleRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
@@ -507,6 +528,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedManualsRoute: AuthenticatedManualsRoute,
   AuthenticatedPartRequestsRoute: AuthenticatedPartRequestsRoute,
+  AuthenticatedPartsShelvesRoute: AuthenticatedPartsShelvesRoute,
   AuthenticatedPmDueRoute: AuthenticatedPmDueRoute,
   AuthenticatedPmScheduleRoute: AuthenticatedPmScheduleRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
