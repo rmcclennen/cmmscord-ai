@@ -59,6 +59,114 @@
   --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
+/* Physical storage rack: themed steel uprights, shelf beams, and labelled bins. */
+:root {
+  --rack-steel: oklch(0.49 0.025 230);
+  --rack-steel-light: oklch(0.72 0.02 230);
+  --rack-beam: oklch(0.56 0.13 48);
+  --rack-beam-label: oklch(0.98 0.005 230);
+  --rack-back: color-mix(in oklab, var(--muted) 75%, var(--background));
+  --bin-body: color-mix(in oklab, var(--accent) 65%, var(--card));
+  --bin-edge: color-mix(in oklab, var(--primary) 40%, var(--border));
+  --rack-shadow: 0 4px 8px color-mix(in oklab, var(--foreground) 12%, transparent);
+  --rack-steel-gradient: linear-gradient(90deg, var(--rack-steel), var(--rack-steel-light) 45%, var(--rack-steel));
+  --rack-beam-gradient: linear-gradient(var(--rack-beam), color-mix(in oklab, var(--rack-beam) 80%, var(--foreground)));
+}
+
+.storage-rack {
+  position: relative;
+  min-width: 0;
+  padding: 10px 14px 24px;
+  background: var(--rack-back);
+  border-top: 8px solid var(--rack-steel);
+}
+
+.storage-rack::before,
+.storage-rack::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: 0;
+  width: 14px;
+  background: var(--rack-steel-gradient);
+  border: 1px solid var(--rack-steel);
+  z-index: 1;
+}
+
+.storage-rack::before { left: 0; }
+.storage-rack::after { right: 0; }
+.storage-shelf { min-width: 0; }
+.storage-shelf[data-selected="true"] { background: color-mix(in oklab, var(--accent) 35%, transparent); }
+
+.storage-beam {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding-left: 18px;
+  background: var(--rack-beam-gradient);
+  border-top: 3px solid var(--rack-steel-light);
+  border-bottom: 3px solid var(--rack-beam);
+  box-shadow: var(--rack-shadow);
+}
+
+.storage-beam span {
+  background: var(--rack-beam-label);
+  color: var(--rack-steel);
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.storage-bin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  height: 154px;
+  padding: 16px 12px 10px;
+  gap: 8px;
+  white-space: normal;
+  text-align: left;
+  background: var(--bin-body);
+  color: var(--foreground);
+  border: 2px solid var(--bin-edge);
+  border-top: 8px solid var(--bin-edge);
+  border-radius: 4px;
+  box-shadow: var(--rack-shadow);
+}
+
+.storage-bin:hover { background: var(--accent); border-color: var(--primary); }
+.storage-bin:disabled { opacity: 1; }
+.storage-bin-label {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  padding: 6px 8px;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+.storage-bin-empty {
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+  border: 2px dashed var(--border);
+  box-shadow: none;
+  color: var(--muted-foreground);
+}
+.storage-bin-closed { justify-content: center; align-items: center; }
+
+@media (max-width: 639px) {
+  .storage-rack { padding-right: 8px; padding-left: 8px; }
+  .storage-rack::before, .storage-rack::after { width: 8px; }
+  .storage-bin { padding-right: 8px; padding-left: 8px; }
+}
+
 :root {
   --radius: 0.375rem;
   /* Light theme tuned for WCAG AAA contrast ratio */

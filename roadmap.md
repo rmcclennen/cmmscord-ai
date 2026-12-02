@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Physical shelving display with editable item boxes on each shelf
+
 - [x] Interactive parts shelving — requested areas, eight editable shelves per area, numbered locations and editable item quantities
 - [x] Request publication of the updated real website after parts shelving is verified
 
