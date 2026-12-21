@@ -238,7 +238,7 @@ export function EditPmScheduleDialog({
                       variant="outline"
                       className="h-7 gap-1 text-xs font-medium border-primary/40 text-primary hover:bg-primary/10"
                     >
-                      <Pencil className="size-3" /> Relabel Asset
+                      <Pencil className="size-3" /> Relabel/Assign bldg
                     </Button>
                   }
                 />

@@ -499,7 +499,7 @@ export function AssetHeader({ ctx }: { ctx: AssetCtx }) {
                 variant="outline"
                 className="gap-1.5 font-semibold text-foreground border-border hover:bg-muted"
               >
-                <Tag className="size-3.5 text-primary" /> Relabel asset
+                <Tag className="size-3.5 text-primary" /> Relabel/Assign bldg
               </Button>
             }
           />

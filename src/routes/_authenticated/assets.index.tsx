@@ -1374,7 +1374,7 @@ function AssetWithNestedPartsRow({
                   className="h-7 px-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted gap-1"
                   title="Relabel asset across the whole program"
                 >
-                  <Tag className="size-3" /> Relabel
+                  <Tag className="size-3" /> Relabel/Assign bldg
                 </Button>
               }
             />

@@ -290,7 +290,7 @@ export function RelabelAssetDialog({
         <DialogTrigger asChild>
           <Button variant="outline" size="sm" className="gap-1.5 font-medium">
             <Pencil className="size-3.5" />
-            Relabel Asset
+            Relabel/Assign bldg
           </Button>
         </DialogTrigger>
       )}
@@ -302,7 +302,7 @@ export function RelabelAssetDialog({
               <Tag className="size-4" />
             </div>
             <div>
-              <DialogTitle className="text-lg font-bold">Relabel Plant Asset</DialogTitle>
+              <DialogTitle className="text-lg font-bold">Relabel/Assign bldg</DialogTitle>
               <DialogDescription className="text-xs">
                 Changes saved here propagate instantly across all PM schedules, work orders, parts,
                 and asset registers.
