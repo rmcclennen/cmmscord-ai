@@ -23,6 +23,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AssetBuildingTree } from "@/components/asset-building-tree";
+import { AssignAssetsBuildingDialog } from "@/components/assign-assets-building-dialog";
+import { useMyRoles } from "@/hooks/use-my-roles";
 import {
   classLabel,
   CLASS_LABELS,
@@ -45,6 +47,7 @@ import {
   AlertOctagon,
   AlertTriangle,
   Boxes,
+  Building2,
   CalendarPlus,
   Camera,
   CheckCircle2,
@@ -139,6 +142,8 @@ function PrintAllQrLabelsButton() {
 }
 
 function AssetsPage() {
+  const { roles } = useMyRoles();
+  const canWrite = roles.some((role) => role !== "viewer");
   const [selectionMade, setSelectionMade] = useState(false);
   const [search, setSearch] = useState("");
   const [cls, setCls] = useState("all");
@@ -511,6 +516,15 @@ function AssetsPage() {
           <h1 className="text-2xl font-bold">Asset Registry</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {canWrite && (
+            <AssignAssetsBuildingDialog
+              trigger={
+                <Button variant="outline" className="flex items-center gap-2 font-semibold border-primary/40 text-primary hover:bg-primary/10">
+                  <Building2 className="size-4" /> Assign to building
+                </Button>
+              }
+            />
+          )}
           <PartsLookupDialog
             trigger={
               <Button
