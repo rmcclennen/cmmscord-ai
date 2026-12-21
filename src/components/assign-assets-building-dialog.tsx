@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { ALL_BUILDING_OPTIONS, buildingOf } from "@/lib/cmms";
+import { buildingOf } from "@/lib/cmms";
+import { useAssetBuildings } from "@/hooks/use-asset-buildings";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -38,8 +39,9 @@ export function AssignAssetsBuildingDialog({ trigger }: { trigger: ReactNode }) 
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [destination, setDestination] = useState<string>(ALL_BUILDING_OPTIONS[0] ?? "");
+  const [destination, setDestination] = useState("Headworks");
   const [selected, setSelected] = useState<Record<string, AssetChoice>>({});
+  const buildings = useAssetBuildings(open);
   const selectedAssets = Object.values(selected);
 
   const assetsQuery = useQuery({
@@ -178,7 +180,7 @@ export function AssignAssetsBuildingDialog({ trigger }: { trigger: ReactNode }) 
             <Select value={destination} onValueChange={setDestination}>
               <SelectTrigger id="assign-building-destination"><SelectValue placeholder="Choose a building" /></SelectTrigger>
               <SelectContent className="max-h-72">
-                {ALL_BUILDING_OPTIONS.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+                {buildings.options.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">RF equipment always stays in Renewable Fuels; fire-extinguisher and emergency-light equipment stays in Safety Equipment.</p>

@@ -15,6 +15,20 @@
       "when": 1796218764293,
       "tag": "0001_parts_shelving",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797885603920,
+      "tag": "0002_add_asset_buildings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797885613761,
+      "tag": "0003_optimize_asset_building_policies",
+      "breakpoints": true
     }
   ]
 }

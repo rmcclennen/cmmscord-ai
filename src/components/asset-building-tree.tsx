@@ -31,7 +31,7 @@ function EquipmentBranch({ node, onEquipmentSelect, renderEquipmentTasks }: { no
 
 export type TreeSelectionLevel = "all" | "building" | "system";
 
-export function AssetBuildingTree({ assets, building, system, onSelect, loading, onEquipmentSelect, renderEquipmentTasks }: {
+export function AssetBuildingTree({ assets, building, system, onSelect, loading, onEquipmentSelect, renderEquipmentTasks, buildingNames = [] }: {
   assets: TreeAsset[];
   building: string;
   system: string;
@@ -39,6 +39,7 @@ export function AssetBuildingTree({ assets, building, system, onSelect, loading,
   loading: boolean;
   onEquipmentSelect?: (assetIds: string[], name: string) => void;
   renderEquipmentTasks?: (assetId: string) => ReactNode;
+  buildingNames?: string[];
 }) {
   const [openBuildings, setOpenBuildings] = useState<Record<string, boolean>>({});
   const [openSystems, setOpenSystems] = useState<Record<string, boolean>>({});
@@ -56,7 +57,7 @@ export function AssetBuildingTree({ assets, building, system, onSelect, loading,
   };
 
   const buildings = useMemo(() => {
-    const names = [...new Set(assets.map((a) => a.building))].sort((a, b) => {
+    const names = [...new Set([...buildingNames, ...assets.map((a) => a.building)])].sort((a, b) => {
       const ia = BUILDING_NAMES.indexOf(a), ib = BUILDING_NAMES.indexOf(b);
       return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b);
     });
@@ -70,7 +71,7 @@ export function AssetBuildingTree({ assets, building, system, onSelect, loading,
       }
       return { name, count: members.length, groups: [...groups].sort(([a], [b]) => a.localeCompare(b)) };
     });
-  }, [assets]);
+  }, [assets, buildingNames]);
 
   return (
     <aside aria-label="Buildings and equipment" className="min-w-0 border-b border-border pb-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r lg:pr-4">

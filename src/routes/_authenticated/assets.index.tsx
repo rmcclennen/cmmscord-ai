@@ -24,7 +24,10 @@ import {
 } from "@/components/ui/table";
 import { AssetBuildingTree } from "@/components/asset-building-tree";
 import { AssignAssetsBuildingDialog } from "@/components/assign-assets-building-dialog";
+import { AddBuildingDialog } from "@/components/add-building-dialog";
+import { AddEquipmentDialog } from "@/components/add-equipment-dialog";
 import { useMyRoles } from "@/hooks/use-my-roles";
+import { useAssetBuildings } from "@/hooks/use-asset-buildings";
 import {
   classLabel,
   CLASS_LABELS,
@@ -143,6 +146,7 @@ function PrintAllQrLabelsButton() {
 
 function AssetsPage() {
   const { roles } = useMyRoles();
+  const assetBuildings = useAssetBuildings();
   const canWrite = roles.some((role) => role !== "viewer");
   const [selectionMade, setSelectionMade] = useState(false);
   const [search, setSearch] = useState("");
@@ -517,6 +521,24 @@ function AssetsPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canWrite && (
+            <>
+              <AddBuildingDialog
+                trigger={
+                  <Button variant="outline" className="flex items-center gap-2 font-semibold">
+                    <Building2 className="size-4 text-primary" /> Add building
+                  </Button>
+                }
+              />
+              <AddEquipmentDialog
+                trigger={
+                  <Button className="flex items-center gap-2 font-semibold">
+                    <Plus className="size-4" /> Add equipment
+                  </Button>
+                }
+              />
+            </>
+          )}
+          {canWrite && (
             <AssignAssetsBuildingDialog
               trigger={
                 <Button variant="outline" className="flex items-center gap-2 font-semibold border-primary/40 text-primary hover:bg-primary/10">
@@ -736,6 +758,7 @@ function AssetsPage() {
           building={building}
           system={systemFilter}
           loading={navigation.isLoading}
+          buildingNames={assetBuildings.options}
           onSelect={(nextBuilding, nextSystem, ids, level) => {
             setSelectionMade(true);
             setBuilding(nextBuilding);
