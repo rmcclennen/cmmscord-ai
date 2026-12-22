@@ -29,6 +29,13 @@
       "when": 1797885613761,
       "tag": "0003_optimize_asset_building_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797957357807,
+      "tag": "0004_asset_building_order",
+      "breakpoints": true
     }
   ]
 }

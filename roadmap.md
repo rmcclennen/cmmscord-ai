@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Add building directly beneath the equipment building selector
-- [ ] Rearrange buildings — waiting for clarification: list order, equipment moves, or renaming
+- [x] Rearrange buildings — move up/down and save company order in Assets and PM Schedule
 
 - [x] Physical shelving display with editable item boxes on each shelf
 

@@ -21,6 +21,7 @@ export type Database = {
           created_by: string | null
           id: string
           name: string
+          sort_order: number | null
           updated_at: string
         }
         ComputedFields: never
@@ -30,6 +31,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           name: string
+          sort_order?: number | null
           updated_at?: string
         }
         Update: {
@@ -38,6 +40,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           name?: string
+          sort_order?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -1369,6 +1372,10 @@ export type Database = {
       my_default_company_id: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      set_asset_building_order: {
+        Args: { building_names: string[] }
+        Returns: undefined
       }
       shares_company_with: { Args: { _user_id: string }; Returns: boolean }
     }

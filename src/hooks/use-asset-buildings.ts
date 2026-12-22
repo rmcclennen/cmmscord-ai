@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ALL_BUILDING_OPTIONS } from "@/lib/cmms";
+import { orderedBuildings } from "@/lib/building-order";
 
 /** Company buildings, with the standard plant areas first and custom names after them. */
 export function useAssetBuildings(enabled = true) {
@@ -11,7 +12,7 @@ export function useAssetBuildings(enabled = true) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("asset_buildings")
-        .select("id, name")
+        .select("id, name, sort_order")
         .order("name");
       if (error) throw error;
       return data ?? [];
@@ -25,7 +26,7 @@ export function useAssetBuildings(enabled = true) {
       .map((row) => row.name.trim())
       .filter((name) => name && !known.has(name.toLowerCase()))
       .sort((a, b) => a.localeCompare(b));
-    return [...standard, ...custom];
+    return orderedBuildings([...standard, ...custom], query.data ?? []);
   }, [query.data]);
 
   return { ...query, options };

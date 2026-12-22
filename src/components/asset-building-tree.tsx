@@ -3,7 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { Building2, ChevronDown, ChevronRight, Layers, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShowMoreList } from "@/components/show-more-list";
-import { BUILDING_NAMES } from "@/lib/cmms";
+import { useAssetBuildings } from "@/hooks/use-asset-buildings";
+import { useMyRoles } from "@/hooks/use-my-roles";
+import { orderedBuildings } from "@/lib/building-order";
+import { ReorderBuildingsDialog } from "@/components/reorder-buildings-dialog";
+import { AddBuildingDialog } from "@/components/add-building-dialog";
 import { buildAssetTree, treeAssetIds, type AssetTreeNode, type TreeAsset } from "@/lib/asset-tree";
 
 function EquipmentBranch({ node, onEquipmentSelect, renderEquipmentTasks }: { node: AssetTreeNode; onEquipmentSelect?: ((assetIds: string[], name: string) => void) | undefined; renderEquipmentTasks?: ((assetId: string) => ReactNode) | undefined }) {
@@ -43,6 +47,9 @@ export function AssetBuildingTree({ assets, building, system, onSelect, loading,
 }) {
   const [openBuildings, setOpenBuildings] = useState<Record<string, boolean>>({});
   const [openSystems, setOpenSystems] = useState<Record<string, boolean>>({});
+  const savedBuildings = useAssetBuildings();
+  const { roles } = useMyRoles();
+  const canWrite = roles.some((role) => role !== "viewer");
 
   /** Clicking a building always lands on the system (parent) level: any equipment left open under it is closed first. */
   const toggleBuilding = (name: string, open: boolean) => {
@@ -57,10 +64,7 @@ export function AssetBuildingTree({ assets, building, system, onSelect, loading,
   };
 
   const buildings = useMemo(() => {
-    const names = [...new Set([...buildingNames, ...assets.map((a) => a.building)])].sort((a, b) => {
-      const ia = BUILDING_NAMES.indexOf(a), ib = BUILDING_NAMES.indexOf(b);
-      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b);
-    });
+    const names = orderedBuildings([...savedBuildings.options, ...buildingNames, ...assets.map((a) => a.building)], savedBuildings.data ?? []);
     return names.map((name) => {
       const members = assets.filter((a) => a.building === name);
       const groups = new Map<string, AssetTreeNode[]>();
@@ -71,13 +75,17 @@ export function AssetBuildingTree({ assets, building, system, onSelect, loading,
       }
       return { name, count: members.length, groups: [...groups].sort(([a], [b]) => a.localeCompare(b)) };
     });
-  }, [assets, buildingNames]);
+  }, [assets, buildingNames, savedBuildings.options, savedBuildings.data]);
 
   return (
     <aside aria-label="Buildings and equipment" className="min-w-0 border-b border-border pb-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r lg:pr-4">
       <div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">Buildings</h2>
         <Button variant="ghost" size="icon" className="size-7" aria-label="Collapse building tree" title="Collapse building tree" onClick={() => { setOpenBuildings({}); setOpenSystems({}); }}><ChevronRight className="size-4" /></Button>
       </div>
+      {canWrite && <div className="mb-3 flex flex-col gap-2">
+        <AddBuildingDialog trigger={<Button variant="outline" size="sm">Add building</Button>} />
+        <ReorderBuildingsDialog names={buildings.map((item) => item.name)} disabled={savedBuildings.isLoading || savedBuildings.isError || loading} />
+      </div>}
       <Button variant={building === "all" ? "secondary" : "ghost"} className="mb-2 w-full justify-start gap-2" onClick={() => onSelect("all", "all", null, "all")}><Building2 className="size-4 shrink-0" />All buildings<span className="ml-auto text-xs text-muted-foreground">{assets.length}</span></Button>
       {loading && <p className="p-2 text-xs text-muted-foreground">Loading buildings…</p>}
       <div className="max-h-80 overflow-y-auto lg:max-h-none lg:overflow-visible">
