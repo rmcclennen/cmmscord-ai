@@ -24,7 +24,9 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { ALL_BUILDING_OPTIONS, CLASS_LABELS, classLabel, buildingOf, type Asset } from "@/lib/cmms";
+import { CLASS_LABELS, classLabel, buildingOf, type Asset } from "@/lib/cmms";
+import { useAssetBuildings } from "@/hooks/use-asset-buildings";
+import { AddBuildingDialog } from "@/components/add-building-dialog";
 import { toast } from "sonner";
 import {
   AlertCircle,
@@ -72,6 +74,7 @@ export function RelabelAssetDialog({
 
   const idPrefix = useId();
   const queryClient = useQueryClient();
+  const buildings = useAssetBuildings(isOpen);
 
   const effectiveAssetId = propAssetId || initialAsset?.id;
 
@@ -421,13 +424,14 @@ export function RelabelAssetDialog({
                     <SelectItem value="auto">
                       Auto-detect: {buildingOf(name, null, locationName)}
                     </SelectItem>
-                    {ALL_BUILDING_OPTIONS.map((b) => (
+                    {buildings.options.map((b) => (
                       <SelectItem key={b} value={b}>
                         {b}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                <AddBuildingDialog trigger={<Button type="button" variant="outline" size="sm"><Building2 className="size-3.5" /> Add building</Button>} />
               </div>
 
               <div className="space-y-1.5">

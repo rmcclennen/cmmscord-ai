@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add building directly beneath the equipment building selector
+- [ ] Rearrange buildings — waiting for clarification: list order, equipment moves, or renaming
+
 - [x] Physical shelving display with editable item boxes on each shelf
 
 - [x] Interactive parts shelving — requested areas, eight editable shelves per area, numbered locations and editable item quantities
