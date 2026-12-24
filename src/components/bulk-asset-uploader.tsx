@@ -35,6 +35,7 @@ import {
   type ParsedAssetRow,
 } from "@/lib/asset-import";
 import { useServerFn } from "@tanstack/react-start";
+import { isSupportedManualSize } from "@/lib/manual-analysis";
 import { scanDocumentForAssets } from "@/lib/document-scan.functions";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
@@ -176,9 +177,9 @@ export function BulkAssetUploader({ open, onOpenChange, onSuccess }: BulkAssetUp
       }
 
       if (isScannable) {
-        if (file.size > 18 * 1024 * 1024) {
+        if (!isSupportedManualSize(file.size)) {
           toast.error(
-            "That file is over 18 MB. Upload just the parts list or nameplate pages of the manual.",
+            "Choose a nonempty manual up to 50 MB.",
           );
           return;
         }

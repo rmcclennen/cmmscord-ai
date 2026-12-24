@@ -116,7 +116,7 @@ export function ManualAnalysisDialog({
             </div>
             <p className="text-xs text-muted-foreground">
               AI reads the saved PDF/image or your excerpt, not guesses from the equipment name.
-              PDFs for analysis must be under 18 MB. Check results against the manual before use.
+              PDFs up to 50 MB can be analyzed. Check results against the manual before use.
             </p>
           </>
         )}

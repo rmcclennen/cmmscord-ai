@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isSupportedManualSize, MAX_MANUAL_BYTES } from "./manual-analysis";
 import { safeFetch } from "./url-guard";
 import { z } from "zod";
 
@@ -52,7 +53,11 @@ const InputSchema = z.object({
   fileName: z.string().max(300).optional(),
   mediaType: z.string().max(100).optional(),
   /** Base64 (no data: prefix) of a PDF or image document */
-  fileBase64: z.string().min(50).optional(),
+  fileBase64: z
+    .string()
+    .min(50)
+    .max(4 * Math.ceil(MAX_MANUAL_BYTES / 3))
+    .optional(),
   /** Public https link to a PDF or image manual, fetched server-side */
   fileUrl: z.string().url().max(2000).optional(),
   /** Plain text extracted from a spreadsheet, manual excerpt, or pasted list */
@@ -130,10 +135,8 @@ export const scanDocumentForAssets = createServerFn({ method: "POST" })
       }
       const bytes = new Uint8Array(await res.arrayBuffer());
       if (bytes.byteLength === 0) throw new Error("That link returned an empty file.");
-      if (bytes.byteLength > 18 * 1024 * 1024) {
-        throw new Error(
-          "That manual is larger than 18 MB. Upload just the parts list or nameplate pages instead.",
-        );
+      if (!isSupportedManualSize(bytes.byteLength)) {
+        throw new Error("Choose a nonempty manual up to 50 MB.");
       }
       mediaType = contentType.split(";")[0]?.trim() || "application/pdf";
       let binary = "";

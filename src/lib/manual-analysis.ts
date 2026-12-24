@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { assertPublicHttpUrl } from "./url-guard";
 
+export const MAX_MANUAL_BYTES = 50 * 1024 * 1024;
+export function isSupportedManualSize(size: number): boolean {
+  return size > 0 && size <= MAX_MANUAL_BYTES;
+}
+
 export const MANUAL_EXTRACTIONS = [
   { value: "pms", label: "PM tasks and maintenance intervals" },
   { value: "parts", label: "Parts and part numbers" },
@@ -54,10 +59,7 @@ export function validateManualSource(
   file: { size: number } | null,
 ): string | null {
   if (!title.trim()) return "Enter a title for the manual.";
-  if (file)
-    return file.size > 0 && file.size <= 50 * 1024 * 1024
-      ? null
-      : "Choose a nonempty file smaller than 50 MB.";
+  if (file) return isSupportedManualSize(file.size) ? null : "Choose a nonempty file up to 50 MB.";
   if (!url.trim()) return "Paste a document link or choose a file to upload.";
   try {
     assertPublicHttpUrl(url.trim());

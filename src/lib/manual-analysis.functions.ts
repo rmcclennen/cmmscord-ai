@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import {
+  isSupportedManualSize,
   extractionSchema,
   manualAnalysisSchema,
   selectedManualAnalysis,
@@ -41,9 +42,9 @@ export const analyzeSavedManual = createServerFn({ method: "POST" })
         );
       const type = response.headers.get("content-type") ?? "";
       const bytes = new Uint8Array(await response.arrayBuffer());
-      if (!bytes.length || bytes.length > 18 * 1024 * 1024)
+      if (!isSupportedManualSize(bytes.length))
         throw new Error(
-          "For AI analysis, use a file under 18 MB or paste the relevant pages below.",
+          "Your manual is saved. For AI analysis, use a nonempty file up to 50 MB or paste the relevant pages below.",
         );
       const isPdf =
         type.includes("pdf") || new TextDecoder().decode(bytes.subarray(0, 5)) === "%PDF-";

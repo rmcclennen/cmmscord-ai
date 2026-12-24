@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  isSupportedManualSize,
+  MAX_MANUAL_BYTES,
   validateManualSource,
   selectedManualAnalysis,
   type ManualAnalysis,
@@ -16,6 +18,14 @@ describe("manual adding", () => {
     expect(validateManualSource("Manual", "not a link", null)).not.toBeNull();
     expect(validateManualSource("Manual", "https://example.com/manual.pdf", null)).toBeNull();
     expect(validateManualSource("Manual", "", { size: 1000 })).toBeNull();
+  });
+  it("accepts manuals above the old 18 MB limit through 50 MB", () => {
+    for (const size of [19 * 1024 * 1024, MAX_MANUAL_BYTES]) {
+      expect(isSupportedManualSize(size)).toBe(true);
+      expect(validateManualSource("Manual", "", { size })).toBeNull();
+    }
+    expect(isSupportedManualSize(MAX_MANUAL_BYTES + 1)).toBe(false);
+    expect(isSupportedManualSize(0)).toBe(false);
   });
   it("rejects empty and oversized uploads", () => {
     expect(validateManualSource("Manual", "", { size: 0 })).not.toBeNull();

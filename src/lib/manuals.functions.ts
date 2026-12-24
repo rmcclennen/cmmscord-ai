@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { isSupportedManualSize, MAX_MANUAL_BYTES } from "./manual-analysis";
 import { getManufacturerPortalInfo } from "./manufacturer-links";
 import { assertPublicHttpUrl, safeFetch } from "./url-guard";
 
@@ -463,7 +464,7 @@ Set manualTitle to "${docTitle}". Return between 5 and 20 practical tasks.`;
             const contentType = (res.headers.get("content-type") || "").split(";")[0]?.trim() || "";
             if (res.ok && !/text\/html/i.test(contentType)) {
               const bytes = new Uint8Array(await res.arrayBuffer());
-              if (bytes.byteLength > 0 && bytes.byteLength <= 18 * 1024 * 1024) {
+              if (isSupportedManualSize(bytes.byteLength)) {
                 let binary = "";
                 for (let i = 0; i < bytes.length; i += 8192) {
                   binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
@@ -849,7 +850,7 @@ export const downloadManualFromLink = createServerFn({ method: "POST" })
         (res.headers.get("content-type") || "").split(";")[0]?.trim().toLowerCase() ?? "";
       if (type.includes("text/html")) throw new Error("link is a web page, not a file");
       const buf = await res.arrayBuffer();
-      if (buf.byteLength > 50 * 1024 * 1024) throw new Error("file is larger than 50 MB");
+      if (buf.byteLength > MAX_MANUAL_BYTES) throw new Error("file is larger than 50 MB");
       if (buf.byteLength < 200) throw new Error("file was empty");
       const extFromType: Record<string, string> = {
         "application/pdf": "pdf",

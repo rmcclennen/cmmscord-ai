@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Remove the old 18 MB restriction across manual uploads and scans; verify a larger manual
+
 - [x] Fix manual adding with visible validation, file upload and saved-document confirmation
 - [x] Ask what AI should extract and provide document-grounded results to review
 - [x] Verify manual saving and analysis in the signed-in app
