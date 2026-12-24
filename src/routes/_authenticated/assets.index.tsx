@@ -154,6 +154,7 @@ function AssetsPage() {
   const [building, setBuilding] = useState("all");
   const [hierarchyAssetIds, setHierarchyAssetIds] = useState<Set<string> | null>(null);
   const [systemFilter, setSystemFilter] = useState("all");
+  const [selectedUnit, setSelectedUnit] = useState("all");
   const [pmFilter, setPmFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [partsFilter, setPartsFilter] = useState<"all" | "has_parts" | "no_parts">("all");
@@ -612,6 +613,7 @@ function AssetsPage() {
             value={systemFilter}
             onValueChange={(v) => {
               setSystemFilter(v);
+              setSelectedUnit("all");
               setHierarchyAssetIds(null);
               setPage(0);
             }}
@@ -757,18 +759,20 @@ function AssetsPage() {
           assets={navigation.data ?? []}
           building={building}
           system={systemFilter}
+          unit={selectedUnit}
           loading={navigation.isLoading}
           buildingNames={assetBuildings.options}
-          onSelect={(nextBuilding, nextSystem, ids, level) => {
+          onSelect={(nextBuilding, nextSystem, ids, level, nextUnit) => {
             setSelectionMade(true);
             setBuilding(nextBuilding);
             setSystemFilter(nextSystem);
+            setSelectedUnit(nextUnit ?? "all");
             setHierarchyAssetIds(ids ? new Set(ids) : null);
             // A building click lists the parent systems only: every system card starts closed.
             if (level === "building") {
               const names = new Set((navigation.data ?? []).filter((a) => a.building === nextBuilding).map((a) => a.system));
               setCollapsedSystems(Object.fromEntries([...names].map((n) => [n, true])));
-            } else if (level === "system") {
+            } else if (level === "system" || level === "unit") {
               setCollapsedSystems((prev) => ({ ...prev, [nextSystem]: false }));
             } else {
               setCollapsedSystems({});
@@ -779,7 +783,7 @@ function AssetsPage() {
         <div className="min-w-0">
         {selectionMade && <>
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-semibold">{building === "all" ? "All equipment" : building}</h2>
+            <h2 className="text-lg font-semibold">{selectedUnit !== "all" ? selectedUnit : building === "all" ? "All equipment" : building}</h2>
             <span className="text-xs text-muted-foreground">{total} assets</span>
           </div>
 
@@ -829,6 +833,7 @@ function AssetsPage() {
                   setBuilding("all");
                   setHierarchyAssetIds(null);
                   setSystemFilter("all");
+                  setSelectedUnit("all");
                   setPmFilter("all");
                   setPartsFilter("all");
                 }}
@@ -1030,7 +1035,7 @@ function AssetsPage() {
                       isExpanded={isPartsExpanded}
                       onToggleParts={() => toggleAssetParts(a.id)}
                       showSystemBadge
-                      onSystemClick={(sys) => { setSystemFilter(sys); setHierarchyAssetIds(null); }}
+                      onSystemClick={(sys) => { setSystemFilter(sys); setSelectedUnit("all"); setHierarchyAssetIds(null); }}
                     />
                   );
                 })}

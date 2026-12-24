@@ -73,6 +73,7 @@ function PmSchedulePage() {
   const [building, setBuilding] = useState("all");
   const [system, setSystem] = useState("all");
   const [selectedIds, setSelectedIds] = useState<Set<string> | null>(null);
+  const [selectedUnit, setSelectedUnit] = useState("all");
   const [equipmentName, setEquipmentName] = useState<string | null>(null);
   const [selectedPmId, setSelectedPmId] = useState<string | null>(null);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
@@ -486,13 +487,15 @@ function PmSchedulePage() {
           assets={treeAssets}
           building={building}
           system={system}
+          unit={selectedUnit}
           loading={navigation.isLoading}
-          onSelect={(nextBuilding, nextSystem, ids, level) => {
+          onSelect={(nextBuilding, nextSystem, ids, level, nextUnit) => {
             setSelectionMade(true);
             setBuilding(nextBuilding);
             setSystem(nextSystem);
             setSelectedIds(ids ? new Set(ids) : null);
-            setEquipmentName(null);
+            setSelectedUnit(nextUnit ?? "all");
+            setEquipmentName(nextUnit);
             setSelectedPmId(null);
             // A building click lists the parent systems only: every group starts closed.
             if (level === "building") {
@@ -500,7 +503,7 @@ function PmSchedulePage() {
                 .filter((pm) => buildingOf(pm.assets?.name, pm.title, pm.assets?.location_name, pm.assets?.building) === nextBuilding)
                 .map((pm) => systemOf(pm.assets?.name ?? pm.title, nextBuilding, pm.assets?.location_name, pm.assets?.type, pm.assets?.category)));
               setCollapsedGroups(Object.fromEntries([...names].map((n) => [n, true])));
-            } else if (level === "system") {
+            } else if (level === "system" || level === "unit") {
               setCollapsedGroups((prev) => ({ ...prev, [nextSystem]: false }));
             } else {
               setCollapsedGroups({});
@@ -510,6 +513,7 @@ function PmSchedulePage() {
           onEquipmentSelect={(ids, name) => {
             setSelectionMade(true);
             setSelectedIds(new Set(ids));
+            setSelectedUnit("all");
             setEquipmentName(name);
             setSelectedPmId(null);
             setCollapsedGroups({});
@@ -523,6 +527,7 @@ function PmSchedulePage() {
                 onClick={() => {
                   setSelectionMade(true);
                   setSelectedIds(new Set([assetId]));
+                  setSelectedUnit("all");
                   setSelectedPmId(pm.id);
                   setEquipmentName(pm.title);
                   setCollapsedGroups({});
