@@ -20,3 +20,19 @@ describe("safety equipment building classification", () => {
     expect(buildingOf("Emergency Pump", null, null, "Headworks")).toBe("Headworks");
   });
 });
+
+describe("primary digester building classification", () => {
+  it.each([
+    ["010036 - Primary Digester 1 Recirculation Pump", "West Digester"],
+    ["020033 - Primary Digester #2 Mixer A Motor", "West Digester"],
+    ["010038 - Primary Digester 3 Recirculation Pump", "East Digester"],
+    ["040113 - Primary Digester #4 Mixer C Service Switch", "East Digester"],
+  ])("places %s in %s", (name, expected) => {
+    expect(buildingOf(name, null, null, "Other / Unassigned")).toBe(expected);
+  });
+
+  it("uses the primary digester number over a conflicting saved building", () => {
+    expect(buildingOf("Primary Digester #2 Mixer", null, null, "East Digester")).toBe("West Digester");
+    expect(buildingOf("Primary Digester #4 Mixer", null, null, "West Digester")).toBe("East Digester");
+  });
+});

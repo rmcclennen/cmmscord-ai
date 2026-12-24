@@ -13,6 +13,7 @@ export function unitOf(name: string, building?: string): string | null {
     { pattern: /\bab\s*(?:#|no\.?)?\s*(\d{1,2})\b/i, label: "Aeration Basin" },
     { pattern: /\baeration\s+blower\s*(?:#|no\.?)?\s*(\d{1,2})\b/i, label: "Aeration Blower" },
     { pattern: /\b(?:rotary\s+drum\s+thickener|rdt)\s*(?:#|no\.?)?\s*(\d{1,2})\b/i, label: "RDT" },
+    { pattern: /\bprimary\s+digester\s*(?:#|no\.?)?\s*(\d{1,2})\b/i, label: "Primary Digester" },
     { pattern: /\b(?:east\s+|west\s+)?digester\s*(?:#|no\.?)?\s*(\d{1,2})\b/i, label: "Digester" },
     { pattern: /\buv\s+bank\s*(?:#|no\.?)?\s*(\d{1,2})\b/i, label: "UV Bank" },
     { pattern: /\buv\s+channel\s*(?:#|no\.?)?\s*(\d{1,2})\b/i, label: "UV Channel" },
