@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Fix manual adding with visible validation, file upload and saved-document confirmation
+- [x] Ask what AI should extract and provide document-grounded results to review
+- [x] Verify manual saving and analysis in the signed-in app
+
 - [x] Add building directly beneath the equipment building selector
 - [x] Rearrange buildings — move up/down and save company order in Assets and PM Schedule
 

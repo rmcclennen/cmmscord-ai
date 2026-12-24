@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ManualDialog } from "@/components/manual-dialog";
+import { ManualAnalysisDialog } from "@/components/manual-analysis-dialog";
 import { ScanManualDialog } from "@/components/scan-manual-dialog";
 import { toast } from "sonner";
 import { ExternalLink, FileText, Plus, Search, Trash2, Zap } from "lucide-react";
@@ -39,6 +40,11 @@ export const Route = createFileRoute("/_authenticated/manuals")({
 });
 
 function ManualsPage() {
+  const [analysisManual, setAnalysisManual] = useState<{
+    id: string;
+    title: string;
+    asset_id: string | null;
+  } | null>(null);
   const [search, setSearch] = useState("");
   const [scope, setScope] = useState("all");
   const queryClient = useQueryClient();
@@ -215,6 +221,9 @@ function ManualsPage() {
               </Select>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
+              <Button size="sm" variant="outline" onClick={() => setAnalysisManual(m)}>
+                Analyze manual
+              </Button>
               {m.assets && (
                 <Button
                   size="sm"
@@ -248,12 +257,24 @@ function ManualsPage() {
             </div>
           </div>
         ))}
+        {manuals.error && (
+          <p role="alert" className="p-3 text-sm text-destructive">
+            Could not load manuals. Refresh and try again.
+          </p>
+        )}
         {manuals.isLoading && <p className="p-3 text-sm text-muted-foreground">Loading manuals…</p>}
         {!manuals.isLoading && rows.length === 0 && (
           <p className="p-3 text-sm text-muted-foreground">No manuals match this filter.</p>
         )}
       </div>
 
+      {analysisManual && (
+        <ManualAnalysisDialog
+          key={analysisManual.id}
+          manual={analysisManual}
+          onClose={() => setAnalysisManual(null)}
+        />
+      )}
       {/* AI Scan Manual for PMs Dialog */}
       <ScanManualDialog
         open={scanDialogOpen}

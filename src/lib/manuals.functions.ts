@@ -821,7 +821,7 @@ export const downloadManualFromLink = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
     z
       .object({
-        assetId: z.string().uuid(),
+        assetId: z.string().uuid().nullable().optional(),
         title: z.string().min(1).max(300),
         url: z.string().url().max(2000),
         kind: z.string().max(50).default("manual"),
@@ -865,7 +865,7 @@ export const downloadManualFromLink = createServerFn({ method: "POST" })
           .replace(/[^a-z0-9]+/gi, "-")
           .slice(0, 60)
           .replace(/^-|-$/g, "") || "manual";
-      const path = `${data.assetId}/${Date.now()}-${safe}.${ext}`;
+      const path = `${data.assetId || userId}/${Date.now()}-${safe}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("manual-files")
         .upload(path, buf, { contentType: type || "application/pdf", upsert: false });
@@ -885,15 +885,19 @@ export const downloadManualFromLink = createServerFn({ method: "POST" })
       [data.notes?.trim(), downloaded ? `Downloaded from ${data.url}` : null]
         .filter(Boolean)
         .join("\n") || null;
-    const { error } = await supabase.from("manuals").insert({
-      asset_id: data.assetId,
-      title: data.title.trim(),
-      file_url: fileUrl,
-      kind: data.kind,
-      manufacturer: data.manufacturer?.trim() || null,
-      notes,
-      added_by: userId,
-    });
+    const { data: manual, error } = await supabase
+      .from("manuals")
+      .insert({
+        asset_id: data.assetId ?? null,
+        title: data.title.trim(),
+        file_url: fileUrl,
+        kind: data.kind,
+        manufacturer: data.manufacturer?.trim() || null,
+        notes,
+        added_by: userId,
+      })
+      .select("id,title,file_url,asset_id")
+      .single();
     if (error) throw new Error(`Could not save manual: ${error.message}`);
-    return { downloaded, reason };
+    return { downloaded, reason, manual };
   });
