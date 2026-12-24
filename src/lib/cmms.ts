@@ -95,6 +95,9 @@ const SAFETY_LABEL = /\bfire\s+ext|\bemergency\s+light/i;
 /** Primary digesters 1–2 are west; 3–4 are east, regardless of an outdated saved building. */
 const PRIMARY_DIGESTER_NUMBER = /\bprimary\s+digester\s*(?:#|no\.?)?\s*([1-4])\b/i;
 
+/** The centrifuge dewatering skid sits in the Headworks building. */
+const CENTRIFUGE_LABEL = /\bcentrifuge\b|\bdecanter\b/i;
+
 /** Plant areas / buildings, matched against asset + PM text (first match wins). */
 const BUILDING_RULES: Array<[string, RegExp]> = [
   [
@@ -145,8 +148,16 @@ export function buildingOf(
   if (SAFETY_LABEL.test(allText)) return "Safety Equipment";
   const primaryDigester = allText.match(PRIMARY_DIGESTER_NUMBER)?.[1];
   if (primaryDigester) return Number(primaryDigester) <= 2 ? "West Digester" : "East Digester";
-  if (override && override.trim()) {
-    const savedBuilding = override.trim();
+  const savedBuilding = override?.trim() ?? "";
+  // A saved "Other / Unassigned" is the import default, not a deliberate choice, so the
+  // centrifuge rule still gets to place this equipment in Headworks.
+  if (
+    (!savedBuilding || savedBuilding === "Other / Unassigned") &&
+    CENTRIFUGE_LABEL.test(`${assetName ?? ""} ${title ?? ""} ${location ?? ""}`)
+  ) {
+    return "Headworks";
+  }
+  if (savedBuilding) {
     return BUILDING_ALIASES[savedBuilding.toLowerCase()] ?? savedBuilding;
   }
   const text = `${assetName ?? ""} ${title ?? ""} ${location ?? ""}`;

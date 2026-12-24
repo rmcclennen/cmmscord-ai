@@ -36,3 +36,24 @@ describe("primary digester building classification", () => {
     expect(buildingOf("Primary Digester #4 Mixer", null, null, "West Digester")).toBe("East Digester");
   });
 });
+
+describe("centrifuge building classification", () => {
+  it.each([
+    ["020151 - Centrifuge #1 - Motor 1", "Headworks"],
+    ["150013 - Centrifuge #1", "Headworks"],
+    ["Centrifuge Room", "Headworks"],
+  ])("places %s in %s", (name, expected) => {
+    expect(buildingOf(name, null, null, "Other / Unassigned")).toBe(expected);
+    expect(buildingOf(name, null, null, null)).toBe(expected);
+  });
+
+  it("keeps the centrifuge dewatering system under Headworks", () => {
+    expect(systemOf("020151 - Centrifuge #1 - Motor 1", "Headworks")).toBe(
+      "Centrifuge Dewatering System",
+    );
+  });
+
+  it("yields to a building someone assigned on purpose", () => {
+    expect(buildingOf("Centrifuge #2", null, null, "RDT Building")).toBe("RDT Building");
+  });
+});

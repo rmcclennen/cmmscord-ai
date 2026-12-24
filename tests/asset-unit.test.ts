@@ -16,6 +16,8 @@ describe("equipment unit grouping", () => {
     ["Rotary Drum Thickener 3 Gearbox", "RDT 3"],
     ["010036 - Primary Digester 1 Recirculation Pump", "Primary Digester 1"],
     ["020036 - Primary Digester #3 Mixer A Motor", "Primary Digester 3"],
+    ["020151 - Centrifuge #1 - Motor 1", "Centrifuge 1"],
+    ["150015 - Centrifuge #3", "Centrifuge 3"],
   ])("groups %s", (name, expected) => {
     expect(unitOf(name)).toBe(expected);
   });
